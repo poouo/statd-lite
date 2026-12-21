@@ -8,7 +8,7 @@ CYAN='\033[0;36m'
 BOLD='\033[1m'
 NC='\033[0m'
 
-APP_NAME="xboard-node"
+APP_NAME="statd-lite"
 INSTALL_ROOT="/etc/xboard-node"
 BACKUP_DIR="${INSTALL_ROOT}/backups"
 INSTALL_META="${INSTALL_ROOT}/install-meta.json"
@@ -160,7 +160,7 @@ trap cleanup_tmp EXIT
 usage() {
     cat <<'HELP'
 
-  xboard-node Installer
+  statd-lite Installer
 
   ACTIONS:
     install      Install or reconcile the configured deployment (default)
@@ -187,8 +187,8 @@ usage() {
     --node-type, -T     Explicit node type for node mode
     --kernel, -k        singbox or xray (default: singbox)
     --version           Release version or latest (default: latest)
-    --binary            Use a local xboard-node binary path instead of downloading
-    --xbctl-binary      Use a local xbctl binary path instead of downloading
+    --binary            Use a local statd-lite binary path instead of downloading
+    --control-binary    Use a local control tool binary instead of downloading
     --health-port       Local health port (default: 65530, use 0 to disable)
     --gomemlimit        Runtime GOMEMLIMIT value, e.g. 256MiB
     --gogc              Runtime GOGC value, e.g. 50
@@ -249,7 +249,7 @@ parse_args() {
                 BINARY_SOURCE="$2"
                 shift 2
                 ;;
-            --xbctl-binary)
+            --control-binary|--xbctl-binary)
                 CLI_BINARY_SOURCE="$2"
                 shift 2
                 ;;
@@ -516,7 +516,7 @@ stage_xbctl() {
     local local_src=""
     if [ -n "$CLI_BINARY_SOURCE" ]; then
         if [ ! -f "$CLI_BINARY_SOURCE" ]; then
-            log_error "xbctl binary source not found: $CLI_BINARY_SOURCE"
+            log_error "Control tool binary source not found: $CLI_BINARY_SOURCE"
             exit 1
         fi
         local_src="$CLI_BINARY_SOURCE"
@@ -526,19 +526,19 @@ stage_xbctl() {
         local_src="./statd-lite-ctl-linux-${ARCH}"
     fi
     if [ -n "$local_src" ]; then
-        log_step "Using local xbctl binary: ${local_src}"
+        log_step "Using local control tool: ${local_src}"
         cp "$local_src" "$staged"
     else
         resolve_download_url "statd-lite-ctl-linux-${ARCH}"
-        log_step "Downloading xbctl: ${DOWNLOAD_URL}"
+        log_step "Downloading control tool: ${DOWNLOAD_URL}"
         if ! curl -fsSL "$DOWNLOAD_URL" -o "$staged"; then
-            log_error "Failed to download xbctl from ${DOWNLOAD_URL}"
+            log_error "Failed to download control tool from ${DOWNLOAD_URL}"
             exit 1
         fi
     fi
     chmod +x "$staged"
     if ! "$staged" version > /dev/null 2>&1; then
-        log_error "Downloaded xbctl failed version check"
+        log_error "Downloaded control tool failed version check"
         exit 1
     fi
 }
@@ -580,7 +580,7 @@ render_config() {
 
     local output
     output=$("$TMP_DIR/xbctl" "${init_args[@]}") || {
-        log_error "xbctl config init failed"
+        log_error "Control tool config init failed"
         exit 1
     }
 
@@ -591,8 +591,8 @@ render_config() {
 render_service() {
     cat >"$TMP_DIR/${SERVICE_NAME}" <<EOF_UNIT
 [Unit]
-Description=Xboard Node Backend
-Documentation=https://github.com/cedar2025/xboard-node
+Description=statd-lite
+Documentation=https://github.com/poouo/statd-lite
 After=network-online.target
 Wants=network-online.target
 
@@ -723,7 +723,7 @@ perform_install() {
     if [ "$HEALTH_ENABLED" -eq 1 ]; then
         log_info "Health: http://127.0.0.1:${HEALTH_PORT}/healthz"
     fi
-    log_info "CLI: ${CLI_PATH}  (run '${CLI_PATH} list' if xbctl is not in PATH)"
+    log_info "Control tool: ${CLI_PATH}"
 }
 
 perform_upgrade() {
@@ -789,7 +789,7 @@ perform_uninstall() {
 perform_status() {
     detect_current_state
     echo
-    echo -e "${BOLD}xboard-node install status${NC}"
+    echo -e "${BOLD}statd-lite install status${NC}"
     echo "  state:   ${CURRENT_STATE}"
     if [ -f "$INSTALL_META" ]; then
         echo "  meta:    ${INSTALL_META}"
