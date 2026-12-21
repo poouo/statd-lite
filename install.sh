@@ -552,6 +552,7 @@ render_config() {
         --health-port "${HEALTH_PORT:-0}"
         --token "$TOKEN"
         --version "$RELEASE_VERSION"
+        --replace-binding
         --output "$TMP_DIR/config.yml"
         --credentials-out "$TMP_DIR/credentials.env"
         --meta "$TMP_DIR/install-meta.json"
