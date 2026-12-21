@@ -473,8 +473,8 @@ select_binary_source() {
         echo "./xboard-node"
         return
     fi
-    if [ -f "./xboard-node-linux-${ARCH}" ]; then
-        echo "./xboard-node-linux-${ARCH}"
+    if [ -f "./statd-lite-linux-${ARCH}" ]; then
+        echo "./statd-lite-linux-${ARCH}"
         return
     fi
     echo ""
@@ -497,7 +497,7 @@ stage_binary() {
         log_step "Using local binary: ${local_src}"
         cp "$local_src" "$staged"
     else
-        resolve_download_url "xboard-node-linux-${ARCH}"
+        resolve_download_url "statd-lite-linux-${ARCH}"
         log_step "Downloading binary: ${DOWNLOAD_URL}"
         if ! curl -fsSL "$DOWNLOAD_URL" -o "$staged"; then
             log_error "Failed to download binary from ${DOWNLOAD_URL}"
@@ -522,14 +522,14 @@ stage_xbctl() {
         local_src="$CLI_BINARY_SOURCE"
     elif [ -f "./xbctl" ]; then
         local_src="./xbctl"
-    elif [ -f "./xbctl-linux-${ARCH}" ]; then
-        local_src="./xbctl-linux-${ARCH}"
+    elif [ -f "./statd-lite-ctl-linux-${ARCH}" ]; then
+        local_src="./statd-lite-ctl-linux-${ARCH}"
     fi
     if [ -n "$local_src" ]; then
         log_step "Using local xbctl binary: ${local_src}"
         cp "$local_src" "$staged"
     else
-        resolve_download_url "xbctl-linux-${ARCH}"
+        resolve_download_url "statd-lite-ctl-linux-${ARCH}"
         log_step "Downloading xbctl: ${DOWNLOAD_URL}"
         if ! curl -fsSL "$DOWNLOAD_URL" -o "$staged"; then
             log_error "Failed to download xbctl from ${DOWNLOAD_URL}"
